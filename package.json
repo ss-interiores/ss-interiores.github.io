@@ -6,7 +6,8 @@
     "start": "ng serve",
     "images": "node scripts/optimize-images.mjs",
     "build": "node scripts/optimize-images.mjs && ng build",
-    "build:pages": "node scripts/optimize-images.mjs && ng build --base-href / && node scripts/create-route-pages.mjs",
+    "test": "node --test scripts/*.test.mjs",
+    "build:pages": "node scripts/optimize-images.mjs && ng build --base-href / && node scripts/create-route-pages.mjs && node scripts/check-pages.mjs",
     "watch": "ng build --watch --configuration development"
   },
   "private": true,
@@ -24,6 +25,7 @@
     "@angular/cli": "^21.2.0",
     "@angular/compiler-cli": "^21.2.0",
     "esbuild": "^0.28.1",
+    "parse5": "8.1.1",
     "prettier": "^3.8.1",
     "sharp": "^0.35.5",
     "typescript": "~5.9.2"
