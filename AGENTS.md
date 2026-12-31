@@ -28,3 +28,11 @@ Antes de implementar ou abrir Pull Requests neste repositório, verifique sempre
 <!-- development-hq:end -->
 
 <!-- Instruções específicas deste repositório podem ser adicionadas abaixo desta linha sem serem sobrescritas pelo sync de governança. -->
+
+## SS Interiores
+
+A lista de projetos fica em `src/app/shared/collections.ts`. O catálogo e as entradas diretas no Pages usam essa lista. O script `scripts/create-route-pages.mjs` gera a página de cada projeto.
+
+Com as dependências do lockfile instaladas por `npm ci`, rode `npm run build:pages` e abra uma rota de projeto diretamente. Confira a capa, o título, a navegação de volta e a abertura em outra aba. A geração das páginas e a interação no navegador cobrem riscos diferentes.
+
+**Alcance e reversão** — renomear um slug afeta favoritos e links já enviados. Uma troca de capa pode mudar o primeiro carregamento da página. Para restaurar o site, gere o catálogo e os arquivos de imagem da mesma revisão e confira uma rota antiga.
