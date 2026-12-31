@@ -2,12 +2,35 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import {root,reviewDir} from './photo-review.mjs';
+import { createHash } from 'node:crypto';
+import { tmpdir } from 'node:os';
+import {root} from './photo-review.mjs';
 import {reviewCatalog,saveReviewState,submitReviewBatch} from './photo-review-server.mjs';
 
-const manifest=JSON.parse(fs.readFileSync(path.join(reviewDir,'manifest.json'),'utf8'));
-// Keep review-state fixtures independent from real user decisions and future versions.
-for(const item of manifest.items){const valid=[...item.versions].reverse().find(version=>version.fidelity);item.versions=[{...valid,version:1,status:'rejected'},{...valid,version:2,status:'pending'},{...valid,version:3,status:'qa-rejected',fidelity:false}];}
+// A clean checkout has neither the private review manifest nor any submissions.
+const directory = fs.mkdtempSync(path.join(tmpdir(), 'photo-review-'));
+test.after(() => fs.rmSync(directory, { recursive: true, force: true }));
+
+function asset(name) {
+  const file = path.join(directory, name);
+  fs.writeFileSync(file, name);
+  return { file: path.relative(root, file), hash: createHash('sha256').update(name).digest('hex') };
+}
+
+function item(index) {
+  const id = `IMG-${String(index + 1).padStart(2, '0')}`;
+  const original = asset(`${id}-original`);
+  return {
+    id, original: original.file, originalHash: original.hash,
+    versions: [
+      { version: 1, status: 'rejected', fidelity: true },
+      { version: 2, status: 'pending', fidelity: true, ...asset(`${id}-candidate`) },
+      { version: 3, status: 'qa-rejected', fidelity: false },
+    ],
+  };
+}
+
+const manifest = { items: Array.from({ length: 29 }, (_, index) => item(index)) };
 const catalog=reviewCatalog(manifest);
 const choice=(id,decision='pending')=>{const item=catalog.find(item=>item.id===id);return {id,version:item.version,hash:item.hash,decision,feedback:''};};
 test('viewer uses full original PNG routes and the latest eligible version',()=>{
@@ -24,7 +47,7 @@ test('draft selection validates exact versions without changing candidate public
   assert.throws(()=>saveReviewState({schemaVersion:1,decisions:[{...choice('IMG-24'),version:1}]},manifest));
 });
 test('explicit submission writes an exact, deduplicated batch and leaves public assets untouched',()=>{
-  const directory=fs.mkdtempSync(path.join(root,'tmp/ss-photo-inbox-'));
+  const directory=fs.mkdtempSync(path.join(tmpdir(),'ss-photo-inbox-'));
   try{
     const initial=JSON.stringify(manifest);const payload={schemaVersion:1,decisions:[choice('IMG-24','redo'),choice('IMG-01')]};
     const receipt=submitReviewBatch(payload,{manifest,directory});const repeated=submitReviewBatch(payload,{manifest,directory});

@@ -8,6 +8,7 @@ import { COLLECTIONS, Collection } from './shared/collections';
 import { Photo } from './shared/photo';
 import { PHOTO_SIZES } from './shared/responsive-photo';
 import { HOME_HERO_PHOTO, ROOM_PAGES } from './shared/route-heroes';
+import { shouldHandleInAppLinkClick } from './shared/link-navigation';
 
 @Component({
   selector: 'app-root',
@@ -40,6 +41,7 @@ export class App {
   }
 
   protected openProject(event: MouseEvent, project: Collection): void {
+    if (!shouldHandleInAppLinkClick(event)) return;
     event.preventDefault();
     window.history.pushState({}, '', `/projetos/${project.slug}`);
     this.activeProject.set(project);
@@ -48,6 +50,7 @@ export class App {
   }
 
   protected backToProjects(event: MouseEvent): void {
+    if (!shouldHandleInAppLinkClick(event)) return;
     event.preventDefault();
     window.history.pushState({}, '', '/#colecoes');
     this.activeProject.set(null);
